@@ -3,8 +3,8 @@ package generator
 import "errors"
 
 const(
-	lowerChars   = "abcdefghijklmnopqrstuvwxyz"
-	upperChars   = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+	lowerChars   = "abcdefghijklmnñopqrstuvwxyz"
+	upperChars   = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"
 	numbers      = "0123456789"
 	specialChars = "!@#$%^&*()-_=+[]{}|;:,.<>?"
 )
@@ -19,15 +19,17 @@ type GeneratorArguments struct {
 	SpecialChars bool
 	LowerCase bool
 	UpperCase bool
+	CustomSpecialChars string
 }
 
 func DefaultArguments() GeneratorArguments {
 	return GeneratorArguments{
-		Length:       16,
-		Numbers:      true,
-		SpecialChars: true,
-		LowerCase:    true,
-		UpperCase:    true,
+		Length:                 16,
+		Numbers:                true,
+		SpecialChars:           true,
+		LowerCase:              true,
+		UpperCase:              true,
+		CustomSpecialChars:     "",
 	}
 }
 
@@ -45,28 +47,40 @@ func (g *Generator) GenerateNewPassword(args GeneratorArguments) ([]rune, error)
 	}
 
 	anyArg := args.LowerCase || args.UpperCase || args.Numbers || args.SpecialChars 
-	if anyArg {
+	if !anyArg {
 		return nil, errors.New("Must select some type of character")
 	}
 
-	allChars := ""
-	var pool []string
+	var allChars []rune
+	var pool [][]rune
 
 	if args.LowerCase {
-		allChars += lowerChars
-		pool = append(pool, lowerChars)
+		r := []rune(lowerChars)
+		allChars = append(allChars, r...)
+		pool = append(pool, r)
 	}
 	if args.UpperCase {
-		allChars += upperChars
-		pool = append(pool, upperChars)
+		r := []rune(upperChars)
+		allChars = append(allChars, r...)
+		pool = append(pool, r)
 	}
 	if args.Numbers {
-		allChars += numbers
-		pool = append(pool, numbers)
+		r := []rune(numbers)
+		allChars = append(allChars, r...)
+		pool = append(pool, r)
 	}
 	if args.SpecialChars {
-		allChars += specialChars
-		pool = append(pool, specialChars)
+		var r []rune
+		
+		if args.CustomSpecialChars != "" {
+			r = []rune(args.CustomSpecialChars)
+		} else {
+			r = []rune(specialChars)
+		}
+		
+		allChars = append(allChars, r...)
+		pool = append(pool, r)
+
 	}
 
 	if len(pool) > args.Length {
@@ -75,28 +89,20 @@ func (g *Generator) GenerateNewPassword(args GeneratorArguments) ([]rune, error)
 
 	passw := make([]rune, 0, args.Length)
 
-	for _, strings := range pool {
-		index, err := g.nProvider.GetInt(0, len(strings) -1)
+	for _, charset := range pool {
+		index, err := g.nProvider.GetInt(0, len(charset)-1)
 		if err != nil {
 			return nil, err
 		}
-
-		passw = append(
-			passw, 
-			rune(strings[index]),
-		)
+		passw = append(passw, charset[index])
 	}
 
 	for len(passw) < args.Length {
-		index, err := g.nProvider.GetInt(0, len(allChars) -1)
+		index, err := g.nProvider.GetInt(0, len(allChars)-1)
 		if err != nil {
 			return nil, err
 		}
-
-		passw = append(
-			passw,
-			rune(allChars[index]),
-		)
+		passw = append(passw, allChars[index])
 	}
 
 	for i := len(passw) - 1; i > 0; i-- {
