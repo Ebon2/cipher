@@ -104,7 +104,7 @@ func (g *Generator) GenerateNewPassword(args GeneratorArguments) ([]rune, error)
 		if err != nil {
 			return nil, err
 		}
-		
+
 		passw[i], passw[j] = passw[j], passw[i]
 	}
 
