@@ -2,49 +2,60 @@ package generator
 
 import "errors"
 
-const(
+const (
 	lowerChars   = "abcdefghijklmnñopqrstuvwxyz"
 	upperChars   = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"
 	numbers      = "0123456789"
 	specialChars = "!@#$%^&*()-_=+[]{}|;:,.<>?"
 )
 
-type GetRandom func (min int, max int) (int, error)
+type GetRandom func(min int, max int) (int, error)
 
 type GeneratorArguments struct {
-	Length int
-	Numbers bool
-	SpecialChars bool
-	LowerCase bool
-	UpperCase bool
+	Length             int
+	Numbers            bool
+	SpecialChars       bool
+	LowerCase          bool
+	UpperCase          bool
 	CustomSpecialChars string
 }
 
 func DefaultArguments() GeneratorArguments {
 	return GeneratorArguments{
-		Length:                 0,
-		Numbers:                false,
-		SpecialChars:           false,
-		LowerCase:              false,
-		UpperCase:              false,
-		CustomSpecialChars:     "",
+		Length:             16,
+		Numbers:            true,
+		SpecialChars:       true,
+		LowerCase:          true,
+		UpperCase:          true,
+		CustomSpecialChars: "",
+	}
+}
+
+func EmptyArguments() GeneratorArguments {
+	return GeneratorArguments{
+		Length:             0,
+		Numbers:            false,
+		SpecialChars:       false,
+		LowerCase:          false,
+		UpperCase:          false,
+		CustomSpecialChars: "",
 	}
 }
 
 func (args GeneratorArguments) HasAnyArg() bool {
-	return args.LowerCase || args.UpperCase || args.Numbers || args.SpecialChars || args.CustomSpecialChars != ""  
+	return args.LowerCase || args.UpperCase || args.Numbers || args.SpecialChars || args.CustomSpecialChars != ""
 }
 
 type Generator struct {
-	randomGen GetRandom  
+	randomGen GetRandom
 }
 
 func NewGenerator(nProvider GetRandom) *Generator {
-	return &Generator{ randomGen: nProvider }
+	return &Generator{randomGen: nProvider}
 }
 
 func (g *Generator) GenerateNewPassword(args GeneratorArguments) ([]rune, error) {
-	if !(args.Length > 0)  {
+	if !(args.Length > 0) {
 		return nil, errors.New("Length must be greatter that 0")
 	}
 
@@ -72,13 +83,13 @@ func (g *Generator) GenerateNewPassword(args GeneratorArguments) ([]rune, error)
 	}
 	if args.SpecialChars || args.CustomSpecialChars != "" {
 		var r []rune
-		
+
 		if args.CustomSpecialChars != "" {
 			r = []rune(args.CustomSpecialChars)
 		} else {
 			r = []rune(specialChars)
 		}
-		
+
 		allChars = append(allChars, r...)
 		pool = append(pool, r)
 	}
