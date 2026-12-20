@@ -2,7 +2,6 @@ package cmd
 
 import (
 	"fmt"
-	"os"
 
 	"github.com/Ebon2/cipher/internal/external_dependencies"
 	"github.com/Ebon2/cipher/internal/generator"
@@ -59,11 +58,4 @@ func init() {
 	genCMD.Flags().BoolVarP(&genArgs.Numbers, "numbers", "n", genArgs.Numbers, "include numbers")
 	genCMD.Flags().BoolVarP(&genArgs.SpecialChars, "special", "s", genArgs.SpecialChars, "include special chars (default \"!@#$%^&*()-_=+[]{}|;:,.<>?\")")
 	genCMD.Flags().StringVar(&genArgs.CustomSpecialChars, "custom-special", genArgs.CustomSpecialChars, "include custom special chars")
-}
-
-// temporal test
-func Execute() {
-	if err := genCMD.Execute(); err != nil {
-		os.Exit(1)
-	}
 }
