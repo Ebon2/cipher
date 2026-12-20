@@ -8,15 +8,9 @@ import (
 	"github.com/Ebon2/cipher/internal/generator"
 )
 
-var _ generator.RandomNumbersProvider = RandomNumbersProviderImpl{}
+var _ generator.GetRandom = GetInt
 
-type RandomNumbersProviderImpl struct{}
-
-func NewNumbersProvider() RandomNumbersProviderImpl {
-	return RandomNumbersProviderImpl{}
-}
-
-func (prov RandomNumbersProviderImpl) GetInt(min int, max int) (int, error) {
+func GetInt(min int, max int) (int, error) {
 	if min > max {
 		return 0, errors.New("The min must be lower that max")
 	}

@@ -25,7 +25,7 @@ var genCMD = &cobra.Command{
 
 
 
-		numberGenerator := external_dependencies.NewNumbersProvider()
+		numberGenerator := external_dependencies.GetInt
 		gen := generator.NewGenerator(numberGenerator)
 
 		pw, err := gen.GenerateNewPassword(genArgs)

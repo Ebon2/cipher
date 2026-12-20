@@ -9,9 +9,7 @@ const(
 	specialChars = "!@#$%^&*()-_=+[]{}|;:,.<>?"
 )
 
-type RandomNumbersProvider interface {
-	GetInt(min int, max int) (int, error)
-}
+type GetRandom func (min int, max int) (int, error)
 
 type GeneratorArguments struct {
 	Length int
@@ -38,11 +36,11 @@ func (args GeneratorArguments) HasAnyArg() bool {
 }
 
 type Generator struct {
-	nProvider RandomNumbersProvider  
+	randomGen GetRandom  
 }
 
-func NewGenerator(nProvider RandomNumbersProvider) *Generator {
-	return &Generator{ nProvider: nProvider }
+func NewGenerator(nProvider GetRandom) *Generator {
+	return &Generator{ randomGen: nProvider }
 }
 
 func (g *Generator) GenerateNewPassword(args GeneratorArguments) ([]rune, error) {
@@ -92,7 +90,7 @@ func (g *Generator) GenerateNewPassword(args GeneratorArguments) ([]rune, error)
 	passw := make([]rune, 0, args.Length)
 
 	for _, charset := range pool {
-		index, err := g.nProvider.GetInt(0, len(charset)-1)
+		index, err := g.randomGen(0, len(charset)-1)
 		if err != nil {
 			return nil, err
 		}
@@ -100,7 +98,7 @@ func (g *Generator) GenerateNewPassword(args GeneratorArguments) ([]rune, error)
 	}
 
 	for len(passw) < args.Length {
-		index, err := g.nProvider.GetInt(0, len(allChars)-1)
+		index, err := g.randomGen(0, len(allChars)-1)
 		if err != nil {
 			return nil, err
 		}
@@ -108,7 +106,7 @@ func (g *Generator) GenerateNewPassword(args GeneratorArguments) ([]rune, error)
 	}
 
 	for i := len(passw) - 1; i > 0; i-- {
-		j, err := g.nProvider.GetInt(0, i)
+		j, err := g.randomGen(0, i)
 		if err != nil {
 			return nil, err
 		}
