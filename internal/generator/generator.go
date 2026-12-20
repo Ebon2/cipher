@@ -24,13 +24,17 @@ type GeneratorArguments struct {
 
 func DefaultArguments() GeneratorArguments {
 	return GeneratorArguments{
-		Length:                 16,
-		Numbers:                true,
-		SpecialChars:           true,
-		LowerCase:              true,
-		UpperCase:              true,
+		Length:                 0,
+		Numbers:                false,
+		SpecialChars:           false,
+		LowerCase:              false,
+		UpperCase:              false,
 		CustomSpecialChars:     "",
 	}
+}
+
+func (args GeneratorArguments) HasAnyArg() bool {
+	return args.LowerCase || args.UpperCase || args.Numbers || args.SpecialChars || args.CustomSpecialChars != ""  
 }
 
 type Generator struct {
@@ -46,8 +50,7 @@ func (g *Generator) GenerateNewPassword(args GeneratorArguments) ([]rune, error)
 		return nil, errors.New("Length must be greatter that 0")
 	}
 
-	anyArg := args.LowerCase || args.UpperCase || args.Numbers || args.SpecialChars 
-	if !anyArg {
+	if !args.HasAnyArg() {
 		return nil, errors.New("Must select some type of character")
 	}
 
@@ -69,7 +72,7 @@ func (g *Generator) GenerateNewPassword(args GeneratorArguments) ([]rune, error)
 		allChars = append(allChars, r...)
 		pool = append(pool, r)
 	}
-	if args.SpecialChars {
+	if args.SpecialChars || args.CustomSpecialChars != "" {
 		var r []rune
 		
 		if args.CustomSpecialChars != "" {
@@ -80,7 +83,6 @@ func (g *Generator) GenerateNewPassword(args GeneratorArguments) ([]rune, error)
 		
 		allChars = append(allChars, r...)
 		pool = append(pool, r)
-
 	}
 
 	if len(pool) > args.Length {
