@@ -26,14 +26,14 @@ func (t *TerminalAuth) SetUsername(username string) {
 
 func (t *TerminalAuth) Auth() (string, []byte, error) {
 	if t.username == "" {
-		fmt.Print("Username: ")
+		fmt.Print("Profile: ")
 	
 		if _, err := fmt.Scanln(&t.username); err != nil {
 			return "", nil, err
 		}
 	}
 
-	fmt.Print("Password: ")
+	fmt.Print("Master Password: ")
 	password, err := term.ReadPassword(int(os.Stdin.Fd()))
 	fmt.Println()
 	if err != nil {

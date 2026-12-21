@@ -12,11 +12,25 @@ type VaultService struct {
 	repository VaultRepository
 }
 
+func (vs *VaultService) ChangeMasterPassword() error {
+	//TODO
+	panic("unimplemented")
+}
+
 func NewVaultService(authMethod Auth, repository VaultRepository) VaultService {
 	return VaultService{
 		auth:       authMethod,
 		repository: repository,
 	}
+}
+
+func (vs *VaultService) GetPasswordById(index int) (*PasswordEntry, error) {
+	vault, err := vs.getVault()
+	if err != nil {
+		return nil, err
+	}
+
+	return vault.getPasswordById(index)
 }
 
 func (vs *VaultService) GetAllPasswords() ([]PasswordEntry, error) {
@@ -33,8 +47,9 @@ func (vs *VaultService) ModifyEntry(
 	domainName string,
 	username string,
 	password string,
-) {
-
+) error {
+	// TODO
+	panic("Method not implemented")
 }
 
 func (vs *VaultService) RemovePassword(id int) error {
@@ -66,13 +81,13 @@ func (vs *VaultService) GetPasswords(domainName string, username string) ([]Pass
 }
 
 func (vs *VaultService) SaveEntry(domainName string, username string, password string) error {
-	username, pw, err := vs.auth()
+	owner, pw, err := vs.auth()
 	if err != nil {
 		return err
 	}
 	defer clear(pw)
 
-	vault, err := vs.repository.GetVault(username, pw)
+	vault, err := vs.repository.GetVault(owner, pw)
 	if err != nil {
 		return err
 	}
