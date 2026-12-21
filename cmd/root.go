@@ -19,5 +19,4 @@ func Execute() {
 }
 
 func init() {
-	rootCMD.AddCommand(genCMD)
 }
