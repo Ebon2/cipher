@@ -9,6 +9,12 @@ import (
 
 var genArgs = generator.EmptyArguments()
 
+var (
+	saveGeneratedPassword bool
+	copy bool
+	printGeneratedPassword bool
+)
+
 var genCMD = &cobra.Command{
 	Use:        "gen",
 	Aliases:    []string{"generate", "g", "generator"},
@@ -54,6 +60,9 @@ func init() {
 	genCMD.Flags().BoolVarP(&genArgs.Numbers, "numbers", "n", genArgs.Numbers, "include numbers")
 	genCMD.Flags().BoolVarP(&genArgs.SpecialChars, "special", "s", genArgs.SpecialChars, "include special chars (default \"!@#$%^&*()-_=+[]{}|;:,.<>?\")")
 	genCMD.Flags().StringVar(&genArgs.CustomSpecialChars, "custom-special", genArgs.CustomSpecialChars, "include custom special chars")
-
+	genCMD.Flags().BoolVar(&copy, "copy-clipboard", false, "copy to clipboard")
+	genCMD.Flags().BoolVarP(&printGeneratedPassword, "print", "p", true, "print the generatedPassword")
+	genCMD.Flags().BoolVarP(&saveGeneratedPassword, "save", "S", false, "save the password")
+	
 	rootCMD.AddCommand(genCMD)
 }
