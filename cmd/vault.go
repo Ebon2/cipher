@@ -18,11 +18,11 @@ import (
 var separator = "\n" + strings.Repeat("=", 20) + "\n"
 
 var (
-	username       string
-	domain         string
-	print          bool
-	changePassword bool
-	owner          string
+	username               string
+	domain                 string
+	printSavedPassword bool
+	changePassword         bool
+	owner                  string
 )
 
 var vaultCMD = &cobra.Command{
@@ -184,7 +184,7 @@ func seePassword(index int) error {
 
 	fmt.Println("Password copied to clipboard.")
 
-	if print {
+	if printGeneratedPassword {
 		fmt.Println(entry.Password)
 	}
 
@@ -239,7 +239,7 @@ func init() {
 	vaultCMD.PersistentFlags().StringVarP(&username, "username", "u", "", "entry username")
 	vaultCMD.PersistentFlags().StringVarP(&domain, "domain", "d", "", "entry domain")
 
-	seePasswordCMD.Flags().BoolVarP(&print, "print", "p", false, "print in stdout")
+	seePasswordCMD.Flags().BoolVarP(&printGeneratedPassword, "print", "p", false, "print in stdout")
 
 	vaultCMD.AddCommand(newVaultCMD)
 	vaultCMD.AddCommand(findVaultCMD)
