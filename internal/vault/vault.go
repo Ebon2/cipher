@@ -2,6 +2,7 @@ package vault
 
 import (
 	"errors"
+	"fmt"
 	"slices"
 )
 
@@ -10,9 +11,21 @@ type Vault struct {
 	Passwords []PasswordEntry
 }
 
+func (v *Vault) getPasswordById(index int) (*PasswordEntry, error) {
+	if len(v.Passwords) < index {
+		return nil, fmt.Errorf("index out of range")
+	}
+	return &v.Passwords[index], nil
+}
+
+func UpdateEntry() {
+	//TODO
+	panic("Not implemented yet")
+}
+
 func (v *Vault) saveEntry(domainName string, username string, password string) {
 	newPassword := PasswordEntry{
-		id: len(v.Passwords),
+		Id:       len(v.Passwords),
 		Username: username,
 		Site:     domainName,
 		Password: password,
@@ -29,7 +42,7 @@ func (v *Vault) removePassword(id int) error {
 	v.Passwords = slices.Delete(v.Passwords, id, id+1)
 
 	for i := id; i < len(v.Passwords); i++ {
-		v.Passwords[i].id = i
+		v.Passwords[i].Id = i
 	}
 
 	return nil
@@ -47,7 +60,7 @@ func (v *Vault) getPasswords(domainName string, username string) ([]PasswordEntr
 		}
 	}
 
-	if len(found) == 0{
+	if len(found) == 0 {
 		return nil, errors.New("no matching entries found")
 	}
 
@@ -55,7 +68,7 @@ func (v *Vault) getPasswords(domainName string, username string) ([]PasswordEntr
 }
 
 type PasswordEntry struct {
-	id       int
+	Id       int
 	Username string
 	Site     string
 	Password string

@@ -54,4 +54,6 @@ func init() {
 	genCMD.Flags().BoolVarP(&genArgs.Numbers, "numbers", "n", genArgs.Numbers, "include numbers")
 	genCMD.Flags().BoolVarP(&genArgs.SpecialChars, "special", "s", genArgs.SpecialChars, "include special chars (default \"!@#$%^&*()-_=+[]{}|;:,.<>?\")")
 	genCMD.Flags().StringVar(&genArgs.CustomSpecialChars, "custom-special", genArgs.CustomSpecialChars, "include custom special chars")
+
+	rootCMD.AddCommand(genCMD)
 }
