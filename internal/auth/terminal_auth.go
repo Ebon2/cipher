@@ -14,12 +14,23 @@ type TerminalAuth struct {
 	username string
 }
 
-func (t *TerminalAuth) Auth() (string, []byte, error) {
-	fmt.Print("Username: ")
+func NewTerminalAuth() *TerminalAuth {
+	return &TerminalAuth{
+		username: "",
+	}
+}
 
-	var username string
-	if _, err := fmt.Scanln(&username); err != nil {
-		return "", nil, err
+func (t *TerminalAuth) SetUsername(username string) {
+	t.username = username
+}
+
+func (t *TerminalAuth) Auth() (string, []byte, error) {
+	if t.username == "" {
+		fmt.Print("Username: ")
+	
+		if _, err := fmt.Scanln(&t.username); err != nil {
+			return "", nil, err
+		}
 	}
 
 	fmt.Print("Password: ")
@@ -29,5 +40,5 @@ func (t *TerminalAuth) Auth() (string, []byte, error) {
 		return "", nil, err
 	}
 
-	return username, password, nil
+	return t.username, password, nil
 }
