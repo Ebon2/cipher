@@ -1,7 +1,6 @@
 package file_manager
 
 import (
-	"encoding/json"
 	"os"
 	"path/filepath"
 
@@ -14,9 +13,21 @@ type FileManager struct{
 	fileType string
 }
 
+func NewFileManager(fileType string) *FileManager {
+	return &FileManager{
+		fileType: fileType,
+	}
+}
+
+func NewStandarFileManager() *FileManager {
+	return &FileManager{
+		fileType: "vault",
+	}
+}
+
 // FilePath implements [vault.FileManager].
 func (j *FileManager) FilePath(path string, name string) string {
-	return filepath.Join(path, name + j.fileType)
+	return filepath.Join(path, "cipher", name + "." + j.fileType)
 }
 
 // OpenFile implements [vault.FileManager].
@@ -25,14 +36,9 @@ func (j *FileManager) OpenFile(path string) ([]byte, error) {
 }
 
 // SaveFile implements [vault.FileManager].
-func (j *FileManager) SaveFile(path string, val any) error {
+func (j *FileManager) SaveFile(path string, data []byte) error {
 	dir := filepath.Dir(path)
 	if err := os.MkdirAll(dir, 0700); err != nil {
-		return err
-	}
-
-	data, err := json.Marshal(val)
-	if err != nil {
 		return err
 	}
 
@@ -42,5 +48,4 @@ func (j *FileManager) SaveFile(path string, val any) error {
 	}
 
 	return os.Rename(tmpPath, path)
-
 }

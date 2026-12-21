@@ -29,7 +29,7 @@ type encryptedEnvelope struct {
 type CryptSaver struct{}
 
 // Crypt implements [vault.Crypter].
-func (c *CryptSaver) Crypt(data any, password []byte) ([]byte, error) {
+func (c *CryptSaver) Crypt(data, password []byte) ([]byte, error) {
 	salt := make([]byte, saltSize)
 	if _, err := io.ReadFull(rand.Reader, salt); err != nil {
 		return nil, err
@@ -53,12 +53,7 @@ func (c *CryptSaver) Crypt(data any, password []byte) ([]byte, error) {
 		return nil, err
 	}
 
-	text, err := json.Marshal(data)
-	if err != nil {
-		return nil, err
-	}
-
-	ciphertext := gcm.Seal(nil, nonce, text, nil)
+	ciphertext := gcm.Seal(nil, nonce, data, nil)
 
 	env := encryptedEnvelope{
 		Salt:       salt,
