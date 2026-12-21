@@ -3,48 +3,44 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/Ebon2/cipher/internal/external_dependencies"
 	"github.com/Ebon2/cipher/internal/generator"
 	"github.com/spf13/cobra"
 )
 
-var genArgs = generator.DefaultArguments()
+var genArgs = generator.EmptyArguments()
 
 var genCMD = &cobra.Command{
-	Use:                    "gen",
-	Aliases:                []string{"generate", "g", "generator"},
-	SuggestFor:             []string{},
-	Short:                  "Generate new password",
-	Long:                   "",
-	Example:                "cipher gen -l 10",
+	Use:        "gen",
+	Aliases:    []string{"generate", "g", "generator"},
+	SuggestFor: []string{},
+	Short:      "Generate new password",
+	Long:       "",
+	Example:    "cipher gen -l 10",
 
 	RunE: func(cmd *cobra.Command, args []string) error {
-		if cmd.Flags().NFlag() == 0 || !genArgs.HasAnyArg() { 
+		if cmd.Flags().NFlag() == 0 || !genArgs.HasAnyArg() {
 			return cmd.Help()
 		}
 
-
-
-		numberGenerator := external_dependencies.NewNumbersProvider()
+		numberGenerator := generator.GetInt
 		gen := generator.NewGenerator(numberGenerator)
 
 		pw, err := gen.GenerateNewPassword(genArgs)
-		
 		if err != nil {
 			return err
 		}
 		defer clear(pw)
 
 		fmt.Println(string(pw))
-		
+
 		return nil
 	},
-	
-	CompletionOptions:          cobra.CompletionOptions{
-		DisableDefaultCmd:   true,  // Oculta/desactiva el subcomando "cipher completion"
-		HiddenDefaultCmd:    true,  // Lo deja funcionando, pero lo esconde de --help
-		DisableNoDescFlag:   true,  // Quita el flag --no-descriptions
-		DisableDescriptions: true,  // No muestra descripciones al presionar Tab
+
+	CompletionOptions: cobra.CompletionOptions{
+		DisableDefaultCmd:   true, // Oculta/desactiva el subcomando "cipher completion"
+		HiddenDefaultCmd:    true, // Lo deja funcionando, pero lo esconde de --help
+		DisableNoDescFlag:   true, // Quita el flag --no-descriptions
+		DisableDescriptions: true, // No muestra descripciones al presionar Tab
 	},
 	TraverseChildren:           false,
 	SilenceUsage:               true,
