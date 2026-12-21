@@ -1,14 +1,13 @@
-package external_dependencies
+package generator
 
 import (
 	"crypto/rand"
 	"errors"
 	"math/big"
 
-	"github.com/Ebon2/cipher/internal/generator"
 )
 
-var _ generator.GetRandom = GetInt
+var _ GetRandom = GetInt
 
 func GetInt(min int, max int) (int, error) {
 	if min > max {

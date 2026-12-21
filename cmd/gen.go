@@ -3,7 +3,6 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/Ebon2/cipher/internal/external_dependencies"
 	"github.com/Ebon2/cipher/internal/generator"
 	"github.com/spf13/cobra"
 )
@@ -23,7 +22,7 @@ var genCMD = &cobra.Command{
 			return cmd.Help()
 		}
 
-		numberGenerator := external_dependencies.GetInt
+		numberGenerator := generator.GetInt
 		gen := generator.NewGenerator(numberGenerator)
 
 		pw, err := gen.GenerateNewPassword(genArgs)

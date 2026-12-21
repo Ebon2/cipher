@@ -1,4 +1,4 @@
-package external_dependencies
+package auth
 
 import (
 	"fmt"
