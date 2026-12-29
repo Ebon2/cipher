@@ -9,6 +9,10 @@ import (
 
 var _ vault.FileManager = (*FileManager)(nil)
 
+type Config interface {
+	GetDefaultFileType() string
+}
+
 type FileManager struct{
 	fileType string
 }
@@ -19,23 +23,20 @@ func NewFileManager(fileType string) *FileManager {
 	}
 }
 
-func NewStandarFileManager() *FileManager {
+func NewStandarFileManager(conf Config) *FileManager {
 	return &FileManager{
-		fileType: "vault",
+		fileType: conf.GetDefaultFileType(),
 	}
 }
 
-// FilePath implements [vault.FileManager].
 func (j *FileManager) FilePath(path string, name string) string {
 	return filepath.Join(path, "cipher", name + "." + j.fileType)
 }
 
-// OpenFile implements [vault.FileManager].
 func (j *FileManager) OpenFile(path string) ([]byte, error) {
 	return os.ReadFile(path)
 }
 
-// SaveFile implements [vault.FileManager].
 func (j *FileManager) SaveFile(path string, data []byte) error {
 	dir := filepath.Dir(path)
 	if err := os.MkdirAll(dir, 0700); err != nil {

@@ -9,14 +9,23 @@ import (
 )
 
 var _ vault.Auth = (*TerminalAuth)(nil).Auth
+type Config interface {
+	GetDefaultUsername() string
+}
 
 type TerminalAuth struct {
+	conf Config
 	username string
 }
 
-func NewTerminalAuth() *TerminalAuth {
+func NewTerminalAuth(conf Config) *TerminalAuth {
+	var username string
+	if conf != nil {
+		username = conf.GetDefaultUsername()
+	}
 	return &TerminalAuth{
-		username: "",
+		username: username,
+		conf:     conf,
 	}
 }
 

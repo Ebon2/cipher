@@ -11,6 +11,9 @@ type Crypter interface {
 	Decrypt(rawData, password []byte) ([]byte, error)
 }
 
+type Config interface {
+	GetVaultDir() string
+}
 type FileManager interface {
 	SaveFile(path string, data []byte) error
 	OpenFile(path string) ([]byte, error)
@@ -37,16 +40,12 @@ func NewVaultRepository(
 }
 
 func NewVaultRepositoryWithStandarPath(
+	conf Config,
 	crypter Crypter,
 	fileManager FileManager,
 ) (*VaultRepositoryImpl, error) {
-	basePath, err := os.UserConfigDir()
-	if err != nil {
-		return nil, err
-	}
-
 	return &VaultRepositoryImpl{
-		basePath:    basePath,
+		basePath:    conf.GetVaultDir(),
 		crypter:     crypter,
 		fileManager: fileManager,
 	}, nil
@@ -80,7 +79,6 @@ func (v *VaultRepositoryImpl) GetVault(username string, password []byte) (*Vault
 	return &vault, nil
 }
 
-// SaveVault implements [vault.VaultRepository].
 func (v *VaultRepositoryImpl) SaveVault(vault *Vault, password []byte) error {
 	rawData, err := json.Marshal(vault)
 	if err != nil {

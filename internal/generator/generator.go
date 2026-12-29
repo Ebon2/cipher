@@ -2,15 +2,21 @@ package generator
 
 import "errors"
 
-const (
-	lowerChars   = "abcdefghijklmnñopqrstuvwxyz"
-	upperChars   = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"
-	numbers      = "0123456789"
-	specialChars = "!@#$%^&*()-_=+[]{}|;:,.<>?"
-)
+//const (
+//	lowerChars   = "abcdefghijklmnñopqrstuvwxyz"
+//	upperChars   = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"
+//	numbers      = "0123456789"
+//	specialChars = "!@#$%^&*()-_=+[]{}|;:,.<>?"
+//)
 
 type GetRandom func(min int, max int) (int, error)
 
+type Config interface {
+	GetLowerChars() string
+	GetUpperChars() string
+	GetNumbers() string
+	GetSpecialChars() string
+}
 type GeneratorArguments struct {
 	Length             int
 	Numbers            bool
@@ -47,11 +53,21 @@ func (args GeneratorArguments) HasAnyArg() bool {
 }
 
 type Generator struct {
-	randomGen GetRandom
+	randomGen    GetRandom
+	lowerChars   string
+	upperChars   string
+	numbers      string
+	specialChars string
 }
 
-func NewGenerator(nProvider GetRandom) *Generator {
-	return &Generator{randomGen: nProvider}
+func NewGenerator(nProvider GetRandom, conf Config) *Generator {
+	return &Generator{
+		randomGen: nProvider,
+		lowerChars: conf.GetLowerChars(),
+		upperChars: conf.GetUpperChars(),
+		numbers: conf.GetNumbers(),
+		specialChars: conf.GetSpecialChars(),
+	}
 }
 
 func (g *Generator) GenerateNewPassword(args GeneratorArguments) ([]rune, error) {
@@ -67,17 +83,17 @@ func (g *Generator) GenerateNewPassword(args GeneratorArguments) ([]rune, error)
 	var pool [][]rune
 
 	if args.LowerCase {
-		r := []rune(lowerChars)
+		r := []rune(g.lowerChars)
 		allChars = append(allChars, r...)
 		pool = append(pool, r)
 	}
 	if args.UpperCase {
-		r := []rune(upperChars)
+		r := []rune(g.upperChars)
 		allChars = append(allChars, r...)
 		pool = append(pool, r)
 	}
 	if args.Numbers {
-		r := []rune(numbers)
+		r := []rune(g.numbers)
 		allChars = append(allChars, r...)
 		pool = append(pool, r)
 	}
@@ -87,7 +103,7 @@ func (g *Generator) GenerateNewPassword(args GeneratorArguments) ([]rune, error)
 		if args.CustomSpecialChars != "" {
 			r = []rune(args.CustomSpecialChars)
 		} else {
-			r = []rune(specialChars)
+			r = []rune(g.specialChars)
 		}
 
 		allChars = append(allChars, r...)
