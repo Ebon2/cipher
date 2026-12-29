@@ -12,7 +12,7 @@ type Vault struct {
 }
 
 func (v *Vault) getPasswordById(index int) (*PasswordEntry, error) {
-	if len(v.Passwords) < index {
+	if len(v.Passwords) <= index {
 		return nil, fmt.Errorf("index out of range")
 	}
 	return &v.Passwords[index], nil

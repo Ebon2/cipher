@@ -13,10 +13,9 @@ var rootCMD = &cobra.Command{
 }
 
 func Execute() {
+	rootCMD.AddCommand(InitGenCMD())
+	rootCMD.AddCommand(InitVaultCMD())
 	if err := rootCMD.Execute(); err != nil {
 		os.Exit(1)
 	}
-}
-
-func init() {
 }

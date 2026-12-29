@@ -17,13 +17,15 @@ import (
 
 var separator = "\n" + strings.Repeat("=", 20) + "\n"
 
-var (
-	username               string
-	domain                 string
-	printSavedPassword bool
-	changePassword         bool
-	owner                  string
-)
+type vaultArgsStruct struct {
+	username           string
+	domain             string
+	print bool
+	changePassword     bool
+	owner              string
+}
+
+var vaultArgs = &vaultArgsStruct{}
 
 var vaultCMD = &cobra.Command{
 	Use:        "vault",
@@ -34,13 +36,13 @@ var vaultCMD = &cobra.Command{
 	Example:    "cipher vault save username domain\ncipher vault find\ncipher vault rm 0",
 
 	RunE: func(cmd *cobra.Command, args []string) error {
-		if changePassword {
-			sv, err := initService()
+		if vaultArgs.changePassword {
+			sv, err := initService(vaultArgs.owner)
 			if err != nil {
 				return err
 			}
 
-			sv.ChangeMasterPassword()
+			return sv.ChangeMasterPassword()
 		} else {
 			cmd.Help()
 		}
@@ -65,13 +67,13 @@ var (
 		Args:         cobra.MaximumNArgs(2),
 		SilenceUsage: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if len(args) >= 1 && username == "" {
-				username = args[0]
+			if len(args) >= 1 && vaultArgs.username == "" {
+				vaultArgs.username = args[0]
 			}
-			if len(args) >= 2 && domain == "" {
-				domain = args[1]
+			if len(args) >= 2 && vaultArgs.domain == "" {
+				vaultArgs.domain = args[1]
 			}
-			return newEntry()
+			return newEntry(vaultArgs.owner, vaultArgs.domain, vaultArgs.username, nil)
 		},
 	}
 	findVaultCMD = &cobra.Command{
@@ -79,13 +81,13 @@ var (
 		Args:         cobra.MaximumNArgs(2),
 		SilenceUsage: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if len(args) >= 1 && username == "" {
-				username = args[0]
+			if len(args) >= 1 && vaultArgs.username == "" {
+				vaultArgs.username = args[0]
 			}
-			if len(args) >= 2 && domain == "" {
-				domain = args[1]
+			if len(args) >= 2 && vaultArgs.domain == "" {
+				vaultArgs.domain = args[1]
 			}
-			return findPasswords()
+			return findPasswords(vaultArgs.owner, vaultArgs.domain, vaultArgs.username)
 		},
 	}
 	seePasswordCMD = &cobra.Command{
@@ -100,7 +102,7 @@ var (
 			if index < 0 {
 				return fmt.Errorf("id must be >= 0")
 			}
-			return seePassword(index)
+			return seePassword(vaultArgs.owner, vaultArgs.print, index)
 		},
 	}
 	deleteVaultCMD = &cobra.Command{
@@ -115,12 +117,12 @@ var (
 			if index < 0 {
 				return fmt.Errorf("id must be >= 0")
 			}
-			return removeEntry(index)
+			return removeEntry(vaultArgs.owner, index)
 		},
 	}
 )
 
-func initService() (*vault.VaultService, error) {
+func initService(owner string) (*vault.VaultService, error) {
 	termAuth := auth.NewTerminalAuth()
 	if owner != "" {
 		termAuth.SetUsername(owner)
@@ -142,8 +144,9 @@ func initService() (*vault.VaultService, error) {
 	return &vs, nil
 }
 
-func newEntry() error {
-	sv, err := initService()
+func newEntry(owner, domain, username string, password []byte) error {
+	defer clear(password)
+	sv, err := initService(owner)
 	if err != nil {
 		return err
 	}
@@ -156,19 +159,21 @@ func newEntry() error {
 		}
 	}
 
-	fmt.Print("Password: ")
-	password, err := term.ReadPassword(int(os.Stdin.Fd()))
-	fmt.Println()
-	if err != nil {
-		return err
+	if len(password) == 0 {
+		fmt.Print("Password: ")
+		password, err = term.ReadPassword(int(os.Stdin.Fd()))
+		fmt.Println()
+		if err != nil {
+			return err
+		}	
+		defer clear(password)
 	}
-	defer clear(password)
 
 	return sv.SaveEntry(domain, username, string(password))
 }
 
-func seePassword(index int) error {
-	sv, err := initService()
+func seePassword(owner string, print bool, index int) error {
+	sv, err := initService(owner)
 	if err != nil {
 		return err
 	}
@@ -184,15 +189,15 @@ func seePassword(index int) error {
 
 	fmt.Println("Password copied to clipboard.")
 
-	if printGeneratedPassword {
+	if print {
 		fmt.Println(entry.Password)
 	}
 
 	return nil
 }
 
-func findPasswords() error {
-	sv, err := initService()
+func findPasswords(owner, domain, username string,) error {
+	sv, err := initService(owner)
 	if err != nil {
 		return err
 	}
@@ -214,8 +219,8 @@ func findPasswords() error {
 	return nil
 }
 
-func removeEntry(index int) error {
-	sv, err := initService()
+func removeEntry(owner string, index int) error {
+	sv, err := initService(owner)
 	if err != nil {
 		return err
 	}
@@ -233,19 +238,19 @@ func printPasswords(values []vault.PasswordEntry) {
 	}
 }
 
-func init() {
-	vaultCMD.Flags().BoolVar(&changePassword, "change-master-password", false, "change the profile master password")
+func InitVaultCMD() *cobra.Command {
+	vaultCMD.Flags().BoolVar(&vaultArgs.changePassword, "change-master-password", false, "change the profile master password")
 
-	vaultCMD.PersistentFlags().StringVarP(&username, "username", "u", "", "entry username")
-	vaultCMD.PersistentFlags().StringVarP(&domain, "domain", "d", "", "entry domain")
+	vaultCMD.PersistentFlags().StringVarP(&vaultArgs.username, "username", "u", "", "entry username")
+	vaultCMD.PersistentFlags().StringVarP(&vaultArgs.domain, "domain", "d", "", "entry domain")
 
-	seePasswordCMD.Flags().BoolVarP(&printGeneratedPassword, "print", "p", false, "print in stdout")
+	seePasswordCMD.Flags().BoolVarP(&vaultArgs.print, "print", "p", false, "print in stdout")
 
 	vaultCMD.AddCommand(newVaultCMD)
 	vaultCMD.AddCommand(findVaultCMD)
 	vaultCMD.AddCommand(deleteVaultCMD)
 	vaultCMD.AddCommand(seePasswordCMD)
 
-	rootCMD.PersistentFlags().StringVarP(&owner, "User", "U", "", "Owner of the vault")
-	rootCMD.AddCommand(vaultCMD)
+	vaultCMD.PersistentFlags().StringVarP(&vaultArgs.owner, "User", "U", "", "Owner of the vault")
+	return vaultCMD
 }
